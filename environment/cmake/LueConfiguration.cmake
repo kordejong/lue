@@ -551,6 +551,7 @@ if(LUE_PYTHON_REQUIRED)
     set(LUE_PYTHON_FROM_CONDA FALSE)
 
     if((Python_INTERPRETER_ID STREQUAL "Anaconda") OR (Python_EXECUTABLE MATCHES "^.*conda.*$"))
+        # Or: DEFINED ENV{CONDA_BUILD}
         set(LUE_PYTHON_FROM_CONDA TRUE)
 
         # If we use a Conda build environment, then packages should be searched for in the current
@@ -558,6 +559,7 @@ if(LUE_PYTHON_REQUIRED)
         cmake_path(GET Python_EXECUTABLE PARENT_PATH LUE_CONDA_PREFIX)
         cmake_path(GET LUE_CONDA_PREFIX PARENT_PATH LUE_CONDA_PREFIX)
         list(APPEND CMAKE_PREFIX_PATH "${LUE_CONDA_PREFIX}")
+        # Or: $ENV{PREFIX}
     endif()
 
     message(STATUS "Found Python:")
@@ -713,13 +715,13 @@ endif()
 
 
 if(LUE_HDF5_REQUIRED)
-    if(DEFINED ENV{CONDA_BUILD})
+    if(LUE_PYTHON_FROM_CONDA)
         set(HDF5_PREFER_PARALLEL FALSE)
 
         if(APPLE)
             # HDF5's find logic may pick up an HDF5 installation outside of the Conda environment. Guide the
             # logic towards the Conda environment prefix.
-            set(HDF5_ROOT $ENV{PREFIX})
+            set(HDF5_ROOT ${LUE_CONDA_PREFIX})
         endif()
     else()
         set(HDF5_PREFER_PARALLEL TRUE)
